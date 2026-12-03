@@ -1,0 +1,12 @@
+[project]
+name = "nist-ai-rmf-agentic-rag"
+version = "0.1.0"
+description = "Agentic RAG over the NIST AI RMF documents using LangGraph"
+authors = [{ name = "Ketaki Kasar" }]
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

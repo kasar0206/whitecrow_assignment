@@ -3,7 +3,7 @@
 > The working plan for this project. It records every architecture decision, the build phases, and progress.
 > **Rule:** any change to the architecture is first written in the [Decision Log](#2-decision-log) and the [Change Log](#9-change-log), then implemented.
 
-**Status:** Architecture finalised · Phase 0 not started · Last updated: 2026-12-03
+**Status:** Phases 0–1 done · Phase 2 next · Last updated: 2026-12-04
 
 ---
 
@@ -45,7 +45,7 @@ Answers must be **grounded** in the documents, **cite their sources**, **support
 | D16 | Failure handling | Route before searching · relevance check · **rewrite and retry (at most 2)** · honest "insufficient context" answer | Answers the brief's questions about *when to retrieve*, *retry* and *insufficient context* | More nodes |
 | D17 | Citations | The LLM returns `{answer, cited_ids}` (strict JSON schema) → **`validate_citations` checks them in code** | Made-up citations are dropped; sources are formatted from metadata, not from LLM text | Depends on the model supporting structured output |
 | D18 | Memory | **LangGraph checkpointer (`SqliteSaver`) + `thread_id`**; follow-ups rewritten into standalone questions; last 6 turns kept | Uses LangGraph's own memory; retrieval always runs on a full, self-contained question | One extra (small) LLM call per question |
-| D19 | LLMs (Groq) | Rewrite/route: `openai/gpt-oss-20b` · Generate: `openai/gpt-oss-120b` · Fallback: `llama-3.3-70b-versatile` · `reasoning_effort=low` | The gpt-oss models support **strict** JSON schema on Groq | Hidden reasoning tokens count against rate limits |
+| D19 | LLMs (Groq) | Rewrite/route: `openai/gpt-oss-20b` · Generate: `openai/gpt-oss-120b` · Fallback: `qwen/qwen3.8-27b` · `reasoning_effort=low` | The gpt-oss models support **strict** JSON schema on Groq. Qwen also supports a strict schema and has its **own quota**. (Llama models aren't available to this key; checked through the models API) | Hidden reasoning tokens count against rate limits; Qwen is a *preview* model (acceptable as a fallback only) |
 | D20 | Rate limits | A client-side limiter + a token budget per prompt + honour `retry-after` on HTTP 429 with backoff + `.with_fallbacks()` + a clear error message | The brief makes us *responsible for rate limits* | Slower under load |
 | D21 | Provider portability | `llm_factory.py` based on `init_chat_model` (`groq` tested; `azure_openai` / `bedrock_converse` switched by config only, **not exercised**) | Shows a production path without shipping untested complexity | — |
 | D22 | Interface | **CLI only** (`rich`), with a `--debug` trace of the graph path, scores and retries | Focus on how the system works, not UI | No image preview (image paths are printed) |
@@ -130,7 +130,7 @@ flowchart TD
 ### 3.3 Rate-limit strategy (D20)
 1. **Proactive:** `InMemoryRateLimiter` tuned to the account's requests per minute; token budget per prompt (≤5 chunks × ~400 tokens + last 6 turns, about 3–4K tokens).
 2. **Reactive:** on HTTP 429, wait for `retry-after` (capped), with exponential backoff and a limited number of retries.
-3. **Degrade:** `.with_fallbacks([llama-3.3-70b-versatile])`, then a clear "rate limited, retry in N s" message.
+3. **Degrade:** `.with_fallbacks([qwen/qwen3.8-27b])`, then a clear "rate limited, retry in N s" message.
 4. **Observe:** `x-ratelimit-remaining-*` headers shown in `--debug`.
 
 ### 3.4 Project structure (planned)
@@ -174,19 +174,23 @@ whotecrow_assignment/
 
 Legend: `[ ]` to do · `[~]` in progress · `[x]` done. Each phase ends with a **checkpoint** we review together before moving on.
 
-### Phase 0: Environment and repository
-- [ ] Create `.venv` (Python 3.12) and `requirements.txt` (versions pinned after the first install)
-- [ ] `git init`, `.gitignore`, first commit
-- [ ] `.env.example` + local `.env` with `GROQ_API_KEY`
-- [ ] Record the account's Groq limits (console → Settings → Limits) in §6
-- **Checkpoint:** `pip install -r requirements.txt` works from scratch; the Groq key answers a one-line test call.
+### Phase 0: Environment and repository ✅
+- [x] Create the venv (`.whitecrow`, Python 3.12) and `requirements.txt` (top-level packages pinned; full lock in `requirements.lock.txt`)
+- [x] `git init`, `.gitignore`, first commit
+- [x] `.env.example` + local `.env` with `GROQ_API_KEY`
+- [x] Record the account's Groq limits (console → Settings → Limits) in §6
+- **Checkpoint:** ✅ install works; the Groq key answered the test call (`OK`).
 
-### Phase 1: Models, store and documents (separate scripts + tests)
-- [ ] `download_embedding_model.py` + `test_embedding_model.py` (384 dimensions, normalised vectors, similar text scores higher than unrelated text, query prefix used)
-- [ ] `download_reranker.py` + `test_reranker.py` (a relevant pair scores higher than an unrelated pair)
-- [ ] `setup_chroma.py` + `test_chroma.py` (add/query, filters, data survives reopening, cosine distance, wrong vector size rejected, Chroma's default embedder never used)
-- [ ] `download_documents.py` (cached, file-type check)
-- **Checkpoint:** all Phase 1 tests pass offline after the downloads.
+### Phase 1: Models, store and documents (separate scripts + tests) ✅
+Run every script from the project root as a module, e.g. `python -m scripts.download_embedding_model`.
+- [x] `download_embedding_model.py` + `test_embedding_model.py` (384 dimensions, max 512 tokens, normalised vectors, same output every run, relevant > related > unrelated, query prefix used, token counting)
+- [x] `download_reranker.py` + `test_reranker.py` (scores in [0, 1], answering passage ranks first, wide gap between relevant and irrelevant, top-k, **header effect for D4**)
+- [x] `setup_chroma.py` + `test_chroma.py` (cosine distance, add/query, metadata filter, get-by-metadata for D13, text without vectors rejected, wrong vector size rejected, **data survives across processes**, mismatched embedding model refused, reset, end to end with real bge vectors)
+- [x] `download_documents.py` + `test_documents.py` (atomic write, `%PDF-` check, page count check, sha256)
+- Shared code created early so the tests check the real classes: `app/config.py`, `app/retrieval/{embedder,rerank,vector_store}.py`
+- **Checkpoint:** ✅ 30/30 tests pass, including with `HF_HUB_OFFLINE=1`.
+
+**Phase 1 finding (evidence for D4, goes into DESIGN.md):** for *"Which AI RMF function is cross-cutting?"*, the reranker scored the answering passage **0.734** (bare text, which never says "AI RMF") — *below* a merely related passage (0.925). With the `[doc > section]` header added, the answering passage scores **0.999** and ranks first. Recorded in `test_contextual_header_improves_relevance`.
 
 ### Phase 2: Parsing and ingestion
 - [ ] `parse.py`: tables, text outside tables, images + caption matching, page labels
@@ -240,7 +244,10 @@ Legend: `[ ]` to do · `[~]` in progress · `[x]` done. Each phase ends with a *
 | Item | Value |
 |---|---|
 | Python | 3.12.10 (Windows 11) |
-| Groq limits (account) | *to fill in Phase 0* |
+| Virtual environment | `.whitecrow/` (gitignored) |
+| Groq limits (free tier, 2026-12-03) | `gpt-oss-120b` and `gpt-oss-20b`: 30 RPM · 1K RPD · 8K TPM · 200K TPD (separate quota per model) |
+| Groq text models available to this key | `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` (preview), `allam-2-7b`. **No Llama models** |
+| Model downloads (pinned commits in `download_manifest.json`) | `BAAI/bge-small-en-v1.5` @ `5c38ec7c40` (134.5 MB) · `cross-encoder/ms-marco-MiniLM-L-6-v2` @ `233902d25c` (91.8 MB) |
 | Docs source URLs | `https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf` · `https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf` |
 
 ## 7. Requirement coverage (from the brief)
@@ -270,3 +277,5 @@ Legend: `[ ]` to do · `[~]` in progress · `[x]` done. Each phase ends with a *
 | Date | Change |
 |---|---|
 | 2026-12-03 | Architecture finalised: decisions D1–D24 recorded; phases 0–7 defined |
+| 2026-12-03 | Phase 0 done. Venv named `.whitecrow` |
+| 2026-12-04 | Phase 1 done (30 tests). **D19 changed:** fallback `llama-3.3-70b-versatile` → `qwen/qwen3.8-27b` (no Llama access on this key). Scripts run as modules (`python -m scripts.<name>`). `app/config.py` and the retrieval wrappers were created in Phase 1 so the tests exercise the real code. Added `test_documents.py` |
