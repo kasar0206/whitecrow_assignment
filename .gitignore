@@ -2,7 +2,7 @@
 .env
 
 # Python
-.venv/
+.whitecrow/
 __pycache__/
 *.py[cod]
 .pytest_cache/
