@@ -1,0 +1,27 @@
+# Orchestration
+langgraph
+langgraph-checkpoint-sqlite
+langchain
+langchain-core
+langchain-groq
+
+# Parsing
+pymupdf
+
+# Embeddings + reranker (D9, D12)
+sentence-transformers
+huggingface_hub
+
+# Retrieval stores (D10, D11)
+chromadb
+rank-bm25
+
+# App utilities
+pydantic-settings
+python-dotenv
+rich
+pyyaml
+requests
+
+# Testing
+pytest
