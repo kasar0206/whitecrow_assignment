@@ -55,8 +55,13 @@ class Embedder:
         return int(self._model.max_seq_length)
 
     def count_tokens(self, text: str) -> int:
-        """Token count as the embedding model sees it (incl. [CLS]/[SEP])."""
-        return len(self._model.tokenizer(text, add_special_tokens=True)["input_ids"])
+        """Token count as the embedding model sees it (incl. [CLS]/[SEP]).
+
+        ``verbose=False``: counting a text longer than 512 tokens is expected
+        (the chunker measures candidates before rejecting them), not an error.
+        """
+        encoded = self._model.tokenizer(text, add_special_tokens=True, verbose=False)
+        return len(encoded["input_ids"])
 
     def embed_documents(
         self, texts: list[str], batch_size: int = 32

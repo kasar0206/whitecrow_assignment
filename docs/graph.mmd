@@ -1,0 +1,35 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	contextualize_and_route(contextualize_and_route)
+	respond_direct(respond_direct)
+	decline(decline)
+	retrieve(retrieve)
+	grade_context(grade_context)
+	rewrite_query(rewrite_query)
+	generate(generate)
+	validate_citations(validate_citations)
+	insufficient_context(insufficient_context)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> contextualize_and_route;
+	contextualize_and_route -.-> decline;
+	contextualize_and_route -.-> respond_direct;
+	contextualize_and_route -.-> retrieve;
+	generate --> validate_citations;
+	grade_context -.-> generate;
+	grade_context -.-> insufficient_context;
+	grade_context -.-> rewrite_query;
+	retrieve --> grade_context;
+	rewrite_query --> retrieve;
+	validate_citations -. &nbsp;answered&nbsp; .-> __end__;
+	validate_citations -.-> insufficient_context;
+	decline --> __end__;
+	insufficient_context --> __end__;
+	respond_direct --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
