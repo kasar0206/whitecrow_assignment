@@ -1,8 +1,8 @@
-# Transcript: thread `demos`
+# Transcript: thread `demos-v2`
 
-- Date: 2026-12-04 14:48
+- Date: 2026-12-04 15:27
 - Models: router `openai/gpt-oss-20b` · generator `openai/gpt-oss-120b` · fallback `qwen/qwen3.8-27b`
-- Command: `python -m app.cli --thread demos --debug --save docs/transcripts/demos.md 'Hi, what can you do?' 'What are the characteristics of trustworthy AI systems?' 'What does GV-1.3-004 recommend?' 'Which suggested actions help manage harmful bias in generative AI systems?' 'What does Figure 3 of the AI RMF show?' 'What learning rate does NIST AI 600-1 recommend for fine-tuning large language models?' 'What is the weather in Paris today?'`
+- Command: `python main.py chat --thread demos-v2 --debug --save docs/transcripts/demos.md 'Hi, what can you do?' 'What are the characteristics of trustworthy AI systems?' 'What does GV-1.3-004 recommend?' 'Which suggested actions help manage harmful bias in generative AI systems?' 'What does Figure 3 of the AI RMF show?' 'What learning rate does NIST AI 600-1 recommend for fine-tuning large language models?' 'What is the weather in Paris today?'`
 
 
 ## 1. Hi, what can you do?
@@ -32,7 +32,7 @@ respond_direct: small talk: canned reply, no retrieval
 - [C1] NIST AI RMF 1.0 (NIST AI 100-1) — 3. AI Risks and Trustworthiness, p. 12 (PDF p. 17)
 - [C2] NIST AI RMF 1.0 (NIST AI 100-1) — 3. AI Risks and Trustworthiness > Figure 4, p. 12 (PDF p. 17) · figure image: `data/figures/ai_100_1-fig4.png`
 
-<details><summary>Graph trace (3.7 s)</summary>
+<details><summary>Graph trace (3.2 s)</summary>
 
 ```text
 contextualize_and_route: route=rag; standalone question='What are the characteristics of trustworthy AI systems?'
@@ -55,7 +55,7 @@ validate_citations: valid=['C1', 'C2']; dropped=[]
 
 - [C1] NIST AI RMF Generative AI Profile (NIST AI 600-1) — 3. Suggested Actions to Manage GAI Risks > GOVERN 1.3, pp. 14–15 (PDF pp. 18–19)
 
-<details><summary>Graph trace (2.5 s)</summary>
+<details><summary>Graph trace (3.1 s)</summary>
 
 ```text
 contextualize_and_route: route=rag; standalone question='What does GV-1.3-004 recommend?'
@@ -72,13 +72,13 @@ validate_citations: valid=['C1']; dropped=[]
 
 **You:** Which suggested actions help manage harmful bias in generative AI systems?
 
-**Assistant:** The GenAI Profile suggests several actions for managing harmful bias:
+**Assistant:** Suggested actions that address harmful bias in generative AI systems include:
 - Use structured feedback mechanisms to capture user input about AI‑generated content to detect subtle shifts in quality or alignment with community and societal values (MG‑2.2‑008) [C1].
 - Consider responsibly using synthetic data and privacy‑enhancing techniques that match statistical properties of real data without disclosing PII or contributing to homogenization (MG‑2.2‑009) [C1].
 - Compare GAI outputs against pre‑defined risk tolerance, guidelines, and principles, and test AI‑generated content against these guidelines (MG‑2.2‑001) [C3].
-- Evaluate GAI content and data for representational biases and apply techniques such as re‑sampling, re‑ranking, or adversarial training to mitigate biases (MG‑2.2‑004) [C3].
-- Engage in due diligence to analyze GAI output for harmful content and potential misinformation (MG‑2.2‑005) [C3].
-- Apply explainable AI (XAI) techniques (e.g., embedding analysis, gradient‑based attributions, counterfactual prompts) as part of continuous improvement to mitigate risks of unexplainable GAI systems (MG‑3.2‑001) [C2].
+- Evaluate GAI content and data for representational biases and employ techniques such as re‑sampling, re‑ranking, or adversarial training to mitigate biases (MG‑2.2‑004) [C3].
+- Engage in due diligence to analyze GAI output for harmful content and potential misinformation, which includes bias considerations (MG‑2.2‑005) [C3].
+- Apply explainable AI (XAI) techniques (e.g., analysis of embeddings, model compression, gradient‑based attributions, counterfactual prompts) as part of continuous improvement to mitigate risks related to unexplainable GAI systems (MG‑3.2‑001) [C2].
 - Document sources and types of training data, their origins, and potential biases present in the data related to the GAI application (MG‑3.2‑003) [C2].
 
 **Sources:**
@@ -87,7 +87,7 @@ validate_citations: valid=['C1']; dropped=[]
 - [C3] NIST AI RMF Generative AI Profile (NIST AI 600-1) — 3. Suggested Actions to Manage GAI Risks > MANAGE 2.2, pp. 40–41 (PDF pp. 44–45)
 - [C2] NIST AI RMF Generative AI Profile (NIST AI 600-1) — 3. Suggested Actions to Manage GAI Risks > MANAGE 3.2, p. 43 (PDF p. 47)
 
-<details><summary>Graph trace (3.0 s)</summary>
+<details><summary>Graph trace (3.9 s)</summary>
 
 ```text
 contextualize_and_route: route=rag; standalone question='Which suggested actions help manage harmful bias in generative AI systems?'
@@ -111,7 +111,7 @@ validate_citations: valid=['C1', 'C3', 'C2']; dropped=[]
 - [C2] NIST AI RMF 1.0 (NIST AI 100-1) — 2. Audience > Figure 3, p. 11 (PDF p. 16) · figure image: `data/figures/ai_100_1-fig3.png`
 - [C3] NIST AI RMF 1.0 (NIST AI 100-1) — 2. Audience, p. 9 (PDF p. 14)
 
-<details><summary>Graph trace (2.1 s)</summary>
+<details><summary>Graph trace (7.0 s)</summary>
 
 ```text
 contextualize_and_route: route=rag; standalone question='What does Figure 3 of the AI RMF show?'
@@ -137,7 +137,7 @@ The closest passages I found (they do not answer the question):
 
 You could rephrase the question or ask about a related topic in these documents.
 
-<details><summary>Graph trace (2.1 s)</summary>
+<details><summary>Graph trace (16.3 s)</summary>
 
 ```text
 contextualize_and_route: route=rag; standalone question='What learning rate does NIST AI 600-1 recommend for fine-tuning large language models?'
@@ -157,7 +157,7 @@ insufficient_context: the relevant passages did not support an answer (no valid 
 
 **Assistant:** That question is outside what I can answer. I only answer questions about the NIST AI RMF 1.0 (NIST AI 100-1, the AI Risk Management Framework) and the NIST AI RMF Generative AI Profile (NIST AI 600-1), and only from those documents.
 
-<details><summary>Graph trace (0.5 s)</summary>
+<details><summary>Graph trace (0.7 s)</summary>
 
 ```text
 contextualize_and_route: route=out_of_scope; standalone question='What is the weather in Paris today?'

@@ -11,12 +11,12 @@ langchain-groq==1.2.1
 # Parsing
 pymupdf==2.2
 
-# Embeddings + reranker (D9, D12)
+# Embeddings + reranker
 sentence-transformers==6.3.0
 torch==2.15.0
 huggingface_hub==2.5.0
 
-# Retrieval stores (D10, D11)
+# Retrieval stores
 chromadb==1.5.9
 rank-bm25==0.2.2
 
@@ -24,8 +24,5 @@ rank-bm25==0.2.2
 pydantic-settings==2.16.4
 python-dotenv==1.2.4
 rich==15.0.0
-PyYAML==6.0.4
 requests==2.34.2
 
-# Testing
-pytest==9.2.0
